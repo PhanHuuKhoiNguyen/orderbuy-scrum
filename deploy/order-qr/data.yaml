@@ -1,0 +1,131 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: data-only-from-backend, namespace: order-qr}
+spec:
+  podSelector:
+    matchExpressions:
+    - {key: app, operator: In, values: [postgres, redis]}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector: {matchLabels: {app: backend}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: init-db, namespace: order-qr}
+data:
+  init.sh: |
+    #!/bin/sh
+    set -e
+    psql -v ON_ERROR_STOP=1 -U postgres -d order_by_qr_dev <<'SQL'
+    \getenv app_pass DB_PASSWORD
+    CREATE ROLE qros LOGIN PASSWORD :'app_pass';
+    CREATE EXTENSION IF NOT EXISTS pg_trgm;
+    GRANT CREATE, USAGE ON SCHEMA public TO qros;
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: order-qr}
+spec:
+  clusterIP: None
+  selector: {app: postgres}
+  ports:
+  - {port: 5432, targetPort: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres, namespace: order-qr}
+spec:
+  replicas: 1
+  serviceName: postgres
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        ports: [{containerPort: 5432}]
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {memory: 512Mi}
+        env:
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: POSTGRES_PASSWORD}
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: DB_PASSWORD}
+        - {name: POSTGRES_DB, value: order_by_qr_dev}
+        - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+        readinessProbe:
+          exec:
+            command: [sh, -c, 'PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U qros -d order_by_qr_dev -c "SELECT 1"']
+        volumeMounts:
+        - {name: data, mountPath: /var/lib/postgresql/data}
+        - {name: init, mountPath: /docker-entrypoint-initdb.d}
+      volumes:
+      - name: init
+        configMap: {name: init-db}
+  volumeClaimTemplates:
+  - metadata: {name: data}
+    spec:
+      accessModes: [ReadWriteOnce]
+      storageClassName: local-path
+      resources:
+        requests: {storage: 5Gi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: redis, namespace: order-qr}
+spec:
+  clusterIP: None
+  selector: {app: redis}
+  ports:
+  - {port: 6379, targetPort: 6379}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: redis, namespace: order-qr}
+spec:
+  replicas: 1
+  serviceName: redis
+  selector:
+    matchLabels: {app: redis}
+  template:
+    metadata:
+      labels: {app: redis}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        ports: [{containerPort: 6379}]
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {memory: 192Mi}
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: REDIS_PASSWORD}
+        args: ["redis-server", "--requirepass", "$(REDIS_PASSWORD)", "--appendonly", "yes", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction"]
+        readinessProbe:
+          exec:
+            command: [sh, -c, 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+        volumeMounts:
+        - {name: data, mountPath: /data}
+  volumeClaimTemplates:
+  - metadata: {name: data}
+    spec:
+      accessModes: [ReadWriteOnce]
+      storageClassName: local-path
+      resources:
+        requests: {storage: 1Gi}

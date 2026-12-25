@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: Service
+metadata: {name: backend, namespace: order-qr}
+spec:
+  type: ClusterIP
+  selector: {app: backend}
+  ports:
+  - {port: 8080, targetPort: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: backend, namespace: order-qr}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets: [{name: harbor-pull}]
+      containers:
+      - name: backend
+        image: harbor.phanhuukhoinguyen.id.vn/order-qr-dev/backend
+        ports: [{containerPort: 8080}]
+        resources:
+          requests: {cpu: 200m, memory: 512Mi}
+          limits: {memory: 1024Mi}
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: REDIS_PASSWORD}
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: DB_PASSWORD}
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: JWT_SECRET}
+        - name: QR_SIGNING_SECRET
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: QR_SIGNING_SECRET}
+        - name: PAYOS_CLIENT_ID
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: PAYOS_CLIENT_ID}
+        - name: PAYOS_API_KEY
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: PAYOS_API_KEY}
+        - name: PAYOS_CHECKSUM_KEY
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: PAYOS_CHECKSUM_KEY}
+        - name: CLOUDINARY_CLOUD_NAME
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: CLOUDINARY_CLOUD_NAME}
+        - name: CLOUDINARY_API_KEY
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: CLOUDINARY_API_KEY}
+        - name: CLOUDINARY_API_SECRET
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: CLOUDINARY_API_SECRET}
+        - name: MAIL_USERNAME
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: MAIL_USERNAME, optional: true}
+        - name: MAIL_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: MAIL_PASSWORD, optional: true}
+        - name: BREVO_API_KEY
+          valueFrom:
+            secretKeyRef: {name: qr-runtime, key: BREVO_API_KEY, optional: true}
+        envFrom: [{configMapRef: {name: runtime}}]
+        startupProbe:
+          httpGet: {path: /actuator/health/liveness, port: 8080}
+          periodSeconds: 5
+          failureThreshold: 48
+        readinessProbe:
+          httpGet: {path: /actuator/health/readiness, port: 8080}
+          timeoutSeconds: 3
+        livenessProbe:
+          httpGet: {path: /actuator/health/liveness, port: 8080}
+          timeoutSeconds: 3
+          periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata: {name: frontend, namespace: order-qr}
+spec:
+  type: ClusterIP
+  selector: {app: frontend}
+  ports:
+  - {port: 8080, targetPort: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: frontend, namespace: order-qr}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: frontend}
+  template:
+    metadata:
+      labels: {app: frontend}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets: [{name: harbor-pull}]
+      containers:
+      - name: frontend
+        image: harbor.phanhuukhoinguyen.id.vn/order-qr-dev/frontend
+        ports: [{containerPort: 8080}]
+        resources:
+          requests: {cpu: 25m, memory: 32Mi}
+          limits: {memory: 128Mi}
+        readinessProbe:
+          httpGet: {path: /, port: 8080}

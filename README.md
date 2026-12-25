@@ -33,4 +33,4 @@ Dùng `mvn -f backend/pom.xml verify` trên môi trường có Docker cho các b
 
 Cả hai image chạy non-root, cổng 8080. Với cùng một hostname HTTPS, chuyển /api/v1 và /ws (kể cả các đường dẫn con của SockJS) đến backend, giữ nguyên prefix. Chuyển / đến frontend. Caddy chỉ phục vụ dist và fallback index.html cho route SPA. Nếu API trả 404 từ Caddy, kiểm tra quy tắc Traefik.
 
-Backend cần PostgreSQL, Redis, biến URL HTTPS và các khóa ứng dụng theo .env.example và backend/src/main/resources/application-prod.yml. Cấu hình qua Secret và ConfigMap riêng. Chọn REDIS_SSL_ENABLED theo Redis thực tế. Không commit .env thật. Kiểm tra /actuator/health/readiness nội bộ trước khi mở traffic. Không có manifest hay bước triển khai trong repo.
+Backend cần PostgreSQL, Redis, biến URL HTTPS và các khóa ứng dụng theo .env.example và backend/src/main/resources/application-prod.yml. Cấu hình qua Secret và ConfigMap riêng. Chọn REDIS_SSL_ENABLED theo Redis thực tế. Không commit .env thật. Kiểm tra /actuator/health/readiness nội bộ trước khi mở traffic. Bộ manifest và hướng dẫn triển khai nằm tại [deploy/order-qr](deploy/order-qr/README.md).

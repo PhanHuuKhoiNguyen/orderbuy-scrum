@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: runtime, namespace: order-qr}
+data:
+  SPRING_PROFILES_ACTIVE: prod
+  PORT: "8080"
+  DB_HOST: postgres
+  DB_NAME: order_by_qr_dev
+  DB_URL: jdbc:postgresql://postgres:5432/order_by_qr_dev
+  SPRING_CACHE_TYPE: redis
+  APP_TRUST_PROXY_HEADERS: "true"
+  DEV_ADMIN_BOOTSTRAP_ENABLED: "false"
+  DB_USERNAME: qros
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_SSL_ENABLED: "false"
+  APP_BASE_URL: https://orderbuy.phanhuukhoinguyen.id.vn
+  APP_FRONTEND_BASE_URL: https://orderbuy.phanhuukhoinguyen.id.vn
+  APP_CORS_ALLOWED_ORIGINS: https://orderbuy.phanhuukhoinguyen.id.vn
+  SUBSCRIPTION_MONTHLY_PRICE_VND: "49000"
+  SUBSCRIPTION_YEARLY_PRICE_VND: "599000"
+  GEMINI_ENABLED: "false"
+  MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE: readinessState,db,redis
