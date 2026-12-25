@@ -1,5 +1,9 @@
+@Library('repair-shop-ci@c400e632ee343cc50a2cf0256fbb66ea41888d77') _
 pipeline {
     agent none
+    parameters {
+        booleanParam(name: 'DEMO_MODE', defaultValue: false, description: 'Continue on findings and publish a demo-only tag')
+    }
     options {
         skipDefaultCheckout(true)
         disableConcurrentBuilds()
@@ -32,11 +36,35 @@ spec:
     resources:
       requests: {cpu: 250m, memory: 768Mi}
       limits: {cpu: "2", memory: 2048Mi}
+  - name: gitleaks
+    image: gitleaks/gitleaks:v8.24.3
+    command: ["sleep", "86400"]
+    env:
+    - {name: HOME, value: /tmp}
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+      limits: {memory: 1536Mi}
+  - name: semgrep
+    image: semgrep/semgrep:1.120.0
+    command: ["sleep", "86400"]
+    env:
+    - {name: HOME, value: /tmp}
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+      limits: {memory: 1536Mi}
+  - name: trivy
+    image: aquasec/trivy:0.61.1
+    command: ["sleep", "86400"]
+    env:
+    - {name: HOME, value: /tmp}
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+      limits: {memory: 1536Mi}
 '''
                 }
             }
             stages {
-                stage('Checkout') {
+                stage('01. Checkout') {
                     steps {
                         deleteDir()
                         checkout scm
@@ -46,23 +74,80 @@ spec:
                         }
                     }
                 }
-                stage('Build artifact') {
+                stage('02. Validate') {
+                    steps {
+                        sh 'test -s backend/Dockerfile && test -s backend/pom.xml'
+                    }
+                }
+                stage('03. Secret scanning') {
+                    steps {
+                        orderQrScan('gitleaks', 'gitleaks git . --redact=100 --no-banner --report-format json --report-path reports/gitleaks.json')
+                    }
+                }
+                stage('04. SAST') {
+                    steps {
+                        orderQrScan('semgrep', 'semgrep scan --config=p/java --config=p/owasp-top-ten --metrics=off --jobs=1 --strict --error --json-output=reports/semgrep.json backend')
+                    }
+                }
+                stage('05. Dependencies') {
                     steps {
                         container('builder') {
                             dir('backend') {
-                                sh '''
-                                    set -eu
-                                    mvn -B -ntp clean package -Dmaven.test.skip=true
-                                    test -s target/qros-backend-*.jar
-                                '''
+                                sh 'mvn -B -ntp dependency:go-offline'
                             }
                         }
+                    }
+                }
+                stage('06. Compile') {
+                    steps {
+                        container('builder') {
+                            dir('backend') {
+                                sh 'mvn -B -ntp compile -Dmaven.test.skip=true'
+                            }
+                        }
+                    }
+                }
+                stage('07. Build') {
+                    steps {
+                        container('builder') {
+                            dir('backend') {
+                                sh 'mvn -B -ntp package -Dmaven.test.skip=true'
+                            }
+                        }
+                    }
+                }
+                stage('08. SCA') {
+                    steps {
+                        orderQrScan('trivy', 'trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --format json --output reports/trivy.json backend/target/qros-backend-*.jar')
+                    }
+                }
+                stage('09. Security audit') {
+                    steps {
+                        script {
+                            for (String scanner : ['gitleaks', 'semgrep', 'trivy']) {
+                                if (!fileExists("reports/${scanner}.json")) {
+                                    error("Missing report: ${scanner}")
+                                }
+                            }
+                            env.TAG_PREFIX = params.DEMO_MODE ? 'demo' : 'ci'
+                            echo "Security status: ${currentBuild.currentResult}, tag prefix: ${env.TAG_PREFIX}"
+                        }
+                    }
+                }
+                stage('10. Publish artifact') {
+                    steps {
+                        sh 'test -s backend/target/qros-backend-*.jar'
                         stash name: 'verified', includes: 'backend/Dockerfile,backend/.dockerignore,backend/target/qros-backend-*.jar'
                     }
                 }
             }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'reports/*.json', allowEmptyArchive: true
+                }
+            }
         }
-        stage('Publish Harbor image') {
+        stage('11. Build and push image') {
             when {
                 beforeAgent true
                 expression { env.IS_MAIN == 'yes' }
@@ -103,7 +188,7 @@ AUTH=$(printf '%s:%s' "$REG_USER" "$REG_PASS" | /busybox/base64 | /busybox/tr -d
 printf '{"auths":{"%s":{"auth":"%s"}}}' "$REGISTRY" "$AUTH" > /kaniko/.docker/config.json
 unset AUTH REG_USER REG_PASS
 umask 022
-IMAGE="$REGISTRY/$PROJECT/$COMPONENT:ci-$BUILD_NUMBER-$REVISION"
+IMAGE="$REGISTRY/$PROJECT/$COMPONENT:$TAG_PREFIX-$BUILD_NUMBER-$REVISION"
 /kaniko/executor --context="dir://$WORKSPACE/$COMPONENT" --dockerfile="$WORKSPACE/$COMPONENT/Dockerfile" --destination="$IMAGE" --digest-file="$WORKSPACE/digest.txt"
 echo "$IMAGE" > image.txt
 '''
