@@ -1,0 +1,131 @@
+pipeline {
+    agent none
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timeout(time: 60, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '3'))
+    }
+    parameters {
+        booleanParam(name: 'PUBLISH_IMAGE', defaultValue: false, description: 'Push trusted main revision to Harbor')
+    }
+    environment {
+        REGISTRY = 'harbor.phanhuukhoinguyen.id.vn'
+        PROJECT = 'order-qr-dev'
+        COMPONENT = 'backend'
+    }
+    stages {
+        stage('Verify and package') {
+            agent {
+                kubernetes {
+                    cloud 'kubernetes'
+                    yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  automountServiceAccountToken: false
+  securityContext: {runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000}
+  containers:
+  - name: builder
+    image: maven:3.9.16-eclipse-temurin-25-alpine
+    command: ["sleep", "86400"]
+    env:
+    - {name: HOME, value: /tmp}
+    - {name: MAVEN_OPTS, value: "-Duser.home=/tmp -Xmx512m"}
+    resources:
+      requests: {cpu: 250m, memory: 768Mi}
+      limits: {cpu: "2", memory: 2048Mi}
+'''
+                }
+            }
+            stages {
+                stage('Checkout') {
+                    steps {
+                        deleteDir()
+                        checkout scm
+                        script {
+                            env.REVISION = sh(returnStdout: true, script: 'git rev-parse --short=12 HEAD').trim()
+                            env.IS_MAIN = sh(returnStatus: true, script: 'git rev-parse --verify origin/main | grep -Fx "$(git rev-parse HEAD)"') == 0 ? 'yes' : 'no'
+                        }
+                    }
+                }
+                stage('Compile') {
+                    steps {
+                        container('builder') {
+                            dir('backend') {
+                                sh 'mvn -B -ntp clean compile'
+                            }
+                        }
+                    }
+                }
+                stage('Test and build') {
+                    steps {
+                        container('builder') {
+                            dir('backend') {
+                                sh '''
+                                    set -eu
+                                    mvn -B -ntp package
+                                    test -s target/qros-backend-*.jar
+                                '''
+                            }
+                        }
+                        stash name: 'verified', includes: 'backend/Dockerfile,backend/.dockerignore,backend/target/qros-backend-*.jar'
+                    }
+                }
+            }
+        }
+        stage('Publish Harbor image') {
+            when {
+                beforeAgent true
+                expression { params.PUBLISH_IMAGE && env.IS_MAIN == 'yes' }
+            }
+            agent {
+                kubernetes {
+                    cloud 'kubernetes'
+                    yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  automountServiceAccountToken: false
+  securityContext: {fsGroup: 1000}
+  containers:
+  - name: kaniko
+    image: ghcr.io/osscontainertools/kaniko:debug
+    command: ["/busybox/cat"]
+    tty: true
+    securityContext: {runAsUser: 0, privileged: false}
+    resources:
+      requests: {cpu: 200m, memory: 384Mi}
+      limits: {memory: 1536Mi}
+'''
+                }
+            }
+            steps {
+                deleteDir()
+                unstash 'verified'
+                container(name: 'kaniko', shell: '/busybox/sh') {
+                    withCredentials([usernamePassword(credentialsId: 'order-qr-harbor', usernameVariable: 'REG_USER', passwordVariable: 'REG_PASS')]) {
+                        sh '''#!/busybox/sh
+set +x
+set -eu
+umask 077
+mkdir -p /kaniko/.docker
+trap 'rm -f /kaniko/.docker/config.json' EXIT
+AUTH=$(printf '%s:%s' "$REG_USER" "$REG_PASS" | /busybox/base64 | /busybox/tr -d '\\n')
+printf '{"auths":{"%s":{"auth":"%s"}}}' "$REGISTRY" "$AUTH" > /kaniko/.docker/config.json
+unset AUTH REG_USER REG_PASS
+umask 022
+IMAGE="$REGISTRY/$PROJECT/$COMPONENT:ci-$BUILD_NUMBER-$REVISION"
+/kaniko/executor --context="dir://$WORKSPACE/$COMPONENT" --dockerfile="$WORKSPACE/$COMPONENT/Dockerfile" --destination="$IMAGE" --digest-file="$WORKSPACE/digest.txt"
+echo "$IMAGE" > image.txt
+'''
+                    }
+                }
+                archiveArtifacts artifacts: 'image.txt,digest.txt', fingerprint: true
+            }
+        }
+    }
+    post {
+        always { echo 'Finished backend CI' }
+    }
+}

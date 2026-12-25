@@ -1,0 +1,247 @@
+@theme {
+  --font-display: 'Anton', 'Impact', sans-serif;
+  --font-script: 'Lobster', 'Brush Script MT', cursive;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+
+  /* QROS Brand Tokens */
+  --color-brand-primary: #17482a;
+  --color-brand-primary-hover: #0f3720;
+  --color-brand-primary-light: #fbf5e6;
+  --color-brand-secondary: #c4471a;
+  --color-brand-secondary-hover: #a83a14;
+  --color-brand-secondary-light: #fdecea;
+  --color-brand-surface: #fbf5e6;
+  --color-brand-surface-card: #ffffff;
+  --color-brand-surface-card-hover: #f5eedb;
+  --color-brand-border: #e8dfc8;
+
+  /* Compatibility & Accent Tokens */
+  --color-bg-warm: #fbf5e6;
+  --color-surface-warm: #ffffff;
+
+  --animate-cart-bump: cart-bump 0.3s ease-out;
+  --animate-fade-in-up: fade-in-up 0.4s ease-out;
+  --animate-pop-in: pop-in 0.25s ease-out;
+  --animate-stagger-fade: fade-in-up 0.35s ease-out both;
+}
+
+@keyframes cart-bump {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+:root {
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
+
+  /* QROS Canonical Design Tokens - Light */
+  --qros-forest: #17482a;
+  --qros-forest-hover: #0f3720;
+  --qros-forest-ink: #17482a;
+  --qros-orange: #c4471a;
+  --qros-lime: #c3d62f;
+  --qros-cream: #fbf5e6;
+  --qros-cream-fixed: #fbf5e6;
+  --qros-white: #ffffff;
+  --qros-ink: #1c2a1b;
+  --qros-line: #e8dfc8;
+  --qros-muted: #55624f;
+  --qros-soldout-bg: #fdecea;
+  --qros-danger-ink: #9a2e0d;
+  --qros-chart-primary: #17482a;
+  --qros-chart-accent: #c4471a;
+  --qros-chart-neutral: #55624f;
+  --qros-chart-series-1: #17482a;
+  --qros-chart-series-2: #c4471a;
+  --qros-chart-series-3: #c3d62f;
+  --qros-chart-series-4: #e07a3a;
+  --qros-chart-series-5: #2e6f46;
+  --qros-chart-series-6: #d9a726;
+  --qros-chart-series-7: #6b8e23;
+  --qros-chart-series-8: #8c3414;
+  --qros-on-dark: #ffffff;
+  --qros-skeleton-bg: #e4e3c4;
+  --qros-backdrop-page: #efe8d5;
+  --qros-surface-muted: #e7e2d3;
+  --qros-warning-bg: #fbf5dd;
+  --qros-forest-deep: #102016;
+  --qros-status-online: #22c55e;
+  --qros-status-offline-bg: #fee2e2;
+  --qros-status-offline-ink: #b91c1c;
+  --qros-status-offline-dot: #dc2626;
+  --qros-toast-error-bg-dark: #1f1714;
+  --qros-ring-focus: rgba(195, 214, 47, 0.45);
+  --qros-ring-error: rgba(196, 71, 26, 0.15);
+  --qros-backdrop: rgba(23, 72, 42, 0.55);
+  --qros-shadow-sm: 0 4px 14px rgba(23, 72, 42, 0.05);
+  --qros-shadow-card: 0 2px 12px rgba(28, 42, 27, 0.06);
+  --qros-shadow-floating: 0 12px 28px rgba(23, 72, 42, 0.12);
+  --qros-shadow-toast: 0 14px 32px rgba(23, 72, 42, 0.14);
+  --qros-shadow-cta: 0 8px 20px rgba(196, 71, 26, 0.35);
+  --qros-shadow-sheet: 0 -12px 40px rgba(23, 72, 42, 0.28);
+  --qros-modal-shadow: 0 24px 60px rgba(23, 72, 42, 0.22);
+  --qros-offline-shadow: 0 12px 28px rgba(196, 71, 26, 0.28);
+
+  /* Unified Layout, Scale & Motion Tokens */
+  --qros-space-xs: 8px;
+  --qros-space-sm: 12px;
+  --qros-space-md: 16px;
+  --qros-space-lg: 24px;
+  --qros-space-xl: 32px;
+  --qros-space-2xl: 48px;
+  --qros-radius-sm: 12px;
+  --qros-radius-md: 16px;
+  --qros-radius-lg: 20px;
+  --qros-radius-xl: 24px;
+  --qros-radius-2xl: 28px;
+  --qros-radius-pill: 999px;
+  --qros-border-1: 1px;
+  --qros-border-1-5: 1.5px;
+  --qros-border-2: 2px;
+  --qros-ring-width: 3px;
+  --qros-touch-min: 44px;
+  --qros-btn-primary-h: 52px;
+  --qros-z-base: 1;
+  --qros-z-raised: 10;
+  --qros-z-sticky: 20;
+  --qros-z-header: 30;
+  --qros-z-sidebar: 40;
+  --qros-z-modal: 50;
+  --qros-z-overlay: 70;
+  --qros-z-drawer: 125;
+  --qros-text-micro: 10px;
+  --qros-text-caption: 11px;
+  --qros-text-xs: 12px;
+  --qros-text-compact: 13px;
+  --qros-text-sm: 14px;
+  --qros-text-base: 16px;
+  --qros-text-cta: 17px;
+  --qros-text-price: 20px;
+  --qros-text-script: 24px;
+  --qros-text-page: 28px;
+  --qros-text-section: 32px;
+  --qros-text-kpi: 34px;
+  --qros-text-hero: 48px;
+  --qros-weight-regular: 400;
+  --qros-weight-medium: 500;
+  --qros-weight-semibold: 600;
+  --qros-weight-bold: 700;
+  --qros-weight-extrabold: 800;
+  --qros-weight-black: 900;
+  --qros-tracking-tight: -0.02em;
+  --qros-tracking-display: 0.02em;
+  --qros-tracking-cta: 0.06em;
+  --qros-tracking-label: 0.14em;
+  --qros-icon-sm: 16px;
+  --qros-icon-md: 18px;
+  --qros-icon-lg: 24px;
+  --qros-icon-xl: 40px;
+  --qros-duration-fast: 150ms;
+  --qros-duration-pop: 250ms;
+  --qros-duration-bump: 300ms;
+  --qros-duration-stagger: 350ms;
+  --qros-duration-fade: 400ms;
+  --qros-duration-shimmer: 1400ms;
+  /* Canonical Breakpoints: 420px (xs) / 640px (sm) / 768px (md) / 860px (admin-mobile) / 1024px (lg) / 1200px (xl) */
+  --qros-font-head: 'Anton', 'Impact', sans-serif;
+  --qros-font-script: 'Lobster', 'Brush Script MT', cursive;
+  --qros-font-body: 'Montserrat', system-ui, sans-serif;
+  --qros-pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%2317482A' stroke-opacity='.12' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 30h34a17 17 0 0 1-34 0zM12 38h46'/%3E%3Cpath d='M98 16v30M90 16v12a8 8 0 0 0 16 0V16'/%3E%3Cpath d='M20 98h26l-3 28H23zM18 98h30'/%3E%3Ccircle cx='100' cy='108' r='15'/%3E%3Ccircle cx='100' cy='108' r='6'/%3E%3Cpath d='M130 70q12-4 14 10-12 8-22 0z'/%3E%3C/svg%3E");
+  --qros-pat2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%23C3D62F' stroke-opacity='.14' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 30h34a17 17 0 0 1-34 0zM12 38h46'/%3E%3Cpath d='M98 16v30M90 16v12a8 8 0 0 0 16 0V16'/%3E%3Cpath d='M20 98h26l-3 28H23zM18 98h30'/%3E%3Ccircle cx='100' cy='108' r='15'/%3E%3Ccircle cx='100' cy='108' r='6'/%3E%3Cpath d='M130 70q12-4 14 10-12 8-22 0z'/%3E%3C/svg%3E");
+
+  /* Semantic Theme Aliases - Light */
+  --bg-app: #fbf5e6;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f5eedb;
+  --border-color: #e8dfc8;
+  --text-primary: #1c2a1b;
+  --text-secondary: #55624f;
+  --text-muted: #55624f;
+  --brand-primary: #17482a;
+  --brand-primary-hover: #0f3720;
+  --brand-secondary: #c4471a;
+  --brand-secondary-hover: #a83a14;
+  --brand-surface: #fbf5e6;
+}
+
+.dark {
+  /* QROS Canonical Design Tokens - Dark */
+  --qros-forest-ink: #c3d62f;
+  --qros-cream: #102016;
+  --qros-white: #162a1d;
+  --qros-ink: #f5efe0;
+  --qros-line: #274432;
+  --qros-muted: #a6b9a8;
+  --qros-soldout-bg: #3b1c1a;
+  --qros-danger-ink: #f87171;
+  --qros-chart-primary: #c3d62f;
+  --qros-chart-accent: #e86b3b;
+  --qros-chart-neutral: #a6b9a8;
+  --qros-chart-series-1: #c3d62f;
+  --qros-chart-series-2: #e86b3b;
+  --qros-chart-series-3: #84cc16;
+  --qros-chart-series-4: #f59e0b;
+  --qros-chart-series-5: #34d399;
+  --qros-chart-series-6: #fbbf24;
+  --qros-chart-series-7: #a3e635;
+  --qros-chart-series-8: #fb923c;
+  --qros-skeleton-bg: #243d2d;
+  --qros-backdrop-page: #08170e;
+  --qros-surface-muted: #22382a;
+  --qros-warning-bg: #3d3112;
+  --qros-status-online: #4ade80;
+  --qros-status-offline-bg: #451414;
+  --qros-status-offline-ink: #fca5a5;
+  --qros-status-offline-dot: #f87171;
+  --qros-backdrop: rgba(8, 23, 14, 0.72);
+  --qros-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
+  --qros-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
+  --qros-shadow-floating: 0 12px 28px rgba(0, 0, 0, 0.35);
+  --qros-shadow-toast: 0 14px 32px rgba(0, 0, 0, 0.35);
+  --qros-shadow-sheet: 0 -12px 40px rgba(0, 0, 0, 0.45);
+  --qros-modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --qros-offline-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+
+  /* Semantic Theme Aliases - Dark */
+  --bg-app: #102016;
+  --bg-card: #162a1d;
+  --bg-card-hover: #1e3828;
+  --border-color: #274432;
+  --text-primary: #f5efe0;
+  --text-secondary: #a6b9a8;
+  --text-muted: #7f9682;
+  --brand-primary: #c3d62f;
+  --brand-primary-hover: #d4e64a;
+  --brand-secondary: #e86b3b;
+  --brand-secondary-hover: #f28257;
+  --brand-surface: #102016;
+}

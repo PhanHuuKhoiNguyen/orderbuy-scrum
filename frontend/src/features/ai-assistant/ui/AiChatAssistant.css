@@ -1,0 +1,212 @@
+.ai-chat-slide-up {
+  animation: ai-chat-slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ai-chat-slide-down {
+  animation: ai-chat-slide-down 0.2s ease-in forwards;
+}
+
+.ai-chat-fade-in {
+  animation: ai-chat-fade-in 0.3s ease-out forwards;
+}
+
+.ai-chat-bounce-gentle {
+  animation: ai-chat-bounce-gentle 2s ease-in-out infinite;
+}
+
+.ai-chat-blink {
+  animation: ai-chat-blink 0.8s ease-in-out infinite;
+}
+
+.ai-chat-launcher {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-white);
+  cursor: grab;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  background:
+    radial-gradient(
+      circle at 30% 24%,
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0.14) 19%,
+      transparent 28%
+    ),
+    linear-gradient(145deg, #c4471a 0%, #e55d29 55%, #17482a 100%);
+  box-shadow:
+    0 12px 28px rgba(196, 71, 26, 0.34),
+    0 4px 12px rgba(23, 72, 42, 0.22);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+
+.ai-chat-launcher:hover {
+  filter: saturate(1.08);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 16px 36px rgba(196, 71, 26, 0.42),
+    0 6px 18px rgba(23, 72, 42, 0.28);
+}
+
+.ai-chat-launcher:active,
+.ai-chat-launcher-dragging {
+  cursor: grabbing;
+  transform: scale(0.96);
+}
+
+.ai-chat-launcher-halo {
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 180deg,
+    rgba(196, 71, 26, 0),
+    rgba(196, 71, 26, 0.42),
+    rgba(195, 214, 47, 0.4),
+    rgba(196, 71, 26, 0)
+  );
+  filter: blur(3px);
+  opacity: 0.85;
+  animation: ai-chat-halo-pulse 2.4s ease-in-out infinite;
+  z-index: -1;
+}
+
+.ai-chat-launcher-face {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 1px 10px rgba(255, 255, 255, 0.25);
+  animation: ai-chat-alarm-wiggle 1.9s ease-in-out infinite;
+}
+
+.ai-chat-launcher-status {
+  position: absolute;
+  left: 7px;
+  bottom: 8px;
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--qros-cream);
+}
+
+.ai-chat-launcher-status span {
+  width: 9px;
+  height: 9px;
+  border-radius: inherit;
+  background: var(--qros-lime);
+  box-shadow: 0 0 0 3px rgba(195, 214, 47, 0.3);
+  animation: ai-chat-status-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes ai-chat-slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes ai-chat-slide-down {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes ai-chat-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ai-chat-bounce-gentle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes ai-chat-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes ai-chat-alarm-wiggle {
+  0%,
+  44%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(-12deg) scale(1.04);
+  }
+  56% {
+    transform: rotate(10deg) scale(1.04);
+  }
+  62% {
+    transform: rotate(-8deg) scale(1.03);
+  }
+  68% {
+    transform: rotate(4deg) scale(1.01);
+  }
+  74% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes ai-chat-halo-pulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 0.95;
+  }
+}
+
+@keyframes ai-chat-status-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35);
+  }
+}

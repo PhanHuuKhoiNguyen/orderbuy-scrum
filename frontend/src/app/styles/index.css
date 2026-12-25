@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './auth.css';
+@import './admin-shell.css';
+@import './admin-mobile.css';
+@import './admin-pages.css';
+@import './base.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
