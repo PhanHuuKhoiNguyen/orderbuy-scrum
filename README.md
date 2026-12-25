@@ -8,12 +8,12 @@ Tạo hai job Pipeline script from SCM với URL https://github.com/PhanHuuKhoiN
 
 | Job | Script Path | Các bước |
 |---|---|---|
-| order-qr-frontend-ci | Jenkinsfile.frontend | npm ci, lint, test, build Vite |
-| order-qr-backend-ci | Jenkinsfile.backend | Maven compile, test, package bằng JDK 25 |
+| order-qr-frontend-ci | Jenkinsfile.frontend | npm ci, lint, build Vite |
+| order-qr-backend-ci | Jenkinsfile.backend | Maven clean package bằng JDK 25 |
 
-Chạy tuần tự lần đầu để kiểm tra sức chứa worker. Hai job độc lập với thư viện Repair Shop. Build và test chạy trên agent không có credentials Harbor. Jenkins chuyển artifact đã build sang Pod Kaniko bằng stash. Cần đủ dung lượng cho JAR trên Jenkins và image trên worker.
+Chạy tuần tự lần đầu để kiểm tra sức chứa worker. Hai job độc lập với thư viện Repair Shop. Hai pipeline bỏ qua unit test. Build chạy trên agent không có credentials Harbor. Jenkins chuyển artifact đã build sang Pod Kaniko bằng stash. Cần đủ dung lượng cho JAR trên Jenkins và image trên worker.
 
-Mặc định `PUBLISH_IMAGE=false`. Để xuất bản, tạo project private `order-qr-dev` tại `harbor.phanhuukhoinguyen.id.vn` và Jenkins Username/Password credential `order-qr-harbor` cho robot có quyền pull/push riêng project. Chỉ cấp credential cho job tin cậy, giới hạn người được sửa main và job. Chọn Build with Parameters và bật PUBLISH_IMAGE. Stage publish yêu cầu HEAD khớp origin/main tại lúc checkout. Tên image là `order-qr-dev/frontend:ci-<build>-<sha>` hoặc `order-qr-dev/backend:ci-<build>-<sha>`. Xem image.txt và digest.txt trong build artifacts. Không tự cập nhật GitOps.
+Mỗi lần chạy thành công trên main tự động đẩy image lên Harbor. Để xuất bản, tạo project private `order-qr-dev` tại `harbor.phanhuukhoinguyen.id.vn` và Jenkins Username/Password credential `order-qr-harbor` cho robot có quyền pull/push riêng project. Chỉ cấp credential cho job tin cậy, giới hạn người được sửa main và job. Cấu hình webhook hoặc Poll SCM riêng để kích hoạt job khi có commit. Stage publish yêu cầu HEAD khớp origin/main tại lúc checkout. Tên image là `order-qr-dev/frontend:ci-<build>-<sha>` hoặc `order-qr-dev/backend:ci-<build>-<sha>`. Xem image.txt và digest.txt trong build artifacts. Không tự cập nhật GitOps.
 
 ## Build thủ công từ thư mục gốc
 

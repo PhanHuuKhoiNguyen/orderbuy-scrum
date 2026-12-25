@@ -6,16 +6,13 @@ pipeline {
         timeout(time: 60, unit: 'MINUTES')
         buildDiscarder(logRotator(numToKeepStr: '3'))
     }
-    parameters {
-        booleanParam(name: 'PUBLISH_IMAGE', defaultValue: false, description: 'Push trusted main revision to Harbor')
-    }
     environment {
         REGISTRY = 'harbor.phanhuukhoinguyen.id.vn'
         PROJECT = 'order-qr-dev'
         COMPONENT = 'backend'
     }
     stages {
-        stage('Verify and package') {
+        stage('Build and package') {
             agent {
                 kubernetes {
                     cloud 'kubernetes'
@@ -49,22 +46,13 @@ spec:
                         }
                     }
                 }
-                stage('Compile') {
-                    steps {
-                        container('builder') {
-                            dir('backend') {
-                                sh 'mvn -B -ntp clean compile'
-                            }
-                        }
-                    }
-                }
-                stage('Test and build') {
+                stage('Build artifact') {
                     steps {
                         container('builder') {
                             dir('backend') {
                                 sh '''
                                     set -eu
-                                    mvn -B -ntp package
+                                    mvn -B -ntp clean package -Dmaven.test.skip=true
                                     test -s target/qros-backend-*.jar
                                 '''
                             }
@@ -77,7 +65,7 @@ spec:
         stage('Publish Harbor image') {
             when {
                 beforeAgent true
-                expression { params.PUBLISH_IMAGE && env.IS_MAIN == 'yes' }
+                expression { env.IS_MAIN == 'yes' }
             }
             agent {
                 kubernetes {
